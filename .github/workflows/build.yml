@@ -19,6 +19,39 @@ jobs:
             ln -s "$(pwd)/تطبيق" "$(pwd)/app"
           fi
 
+      - name: Ensure AndroidManifest.xml exists
+        run: |
+          mkdir -p app/src/main
+          if [ ! -f "app/src/main/AndroidManifest.xml" ]; then
+            if [ -f "تطبيق/src/main/AndroidManifest.xml" ]; then
+              cp "تطبيق/src/main/AndroidManifest.xml" "app/src/main/AndroidManifest.xml"
+            elif [ -f "AndroidManifest.xml" ]; then
+              cp "AndroidManifest.xml" "app/src/main/AndroidManifest.xml"
+            else
+              cat << 'EOF' > app/src/main/AndroidManifest.xml
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <application
+        android:allowBackup="true"
+        android:label="مدير الأرباح"
+        android:supportsRtl="true"
+        android:theme="@android:style/Theme.Material.Light.NoActionBar">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+    </application>
+
+</manifest>
+EOF
+            fi
+          fi
+
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
